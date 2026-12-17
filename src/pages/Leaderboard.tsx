@@ -119,7 +119,7 @@ export default function Leaderboard() {
           onChange={setSort}
           options={[{ value: 'points', label: 'Poin' }, { value: 'titles', label: 'Gelar juara 1' }, { value: 'podiums', label: 'Total podium' }, { value: 'events', label: 'Jumlah event' }]}
         />
-        <SearchInput value={q} onChange={(v) => { setQ(v); setLimit(PAGE); }} placeholder="Cari IGN atau Gameskii ID…" />
+        <SearchInput value={q} onChange={(v) => { setQ(v); setLimit(PAGE); }} placeholder="Cari IGN atau ID Pamungkas…" />
       </FilterBar>
 
       <section className="grain relative rounded-2xl overflow-hidden border border-white/[0.05]" style={{ background: 'linear-gradient(180deg,#1f4a6e 0%,#1a4062 55%,#173a5a 100%)' }}>
@@ -153,7 +153,7 @@ export default function Leaderboard() {
                     <tr className="text-left">
                       <th className="th pl-6 py-3.5 w-20">Rank</th>
                       <th className="th py-3.5">Atlet</th>
-                      <th className="th py-3.5">Gameskii ID</th>
+                      <th className="th py-3.5">ID Pamungkas</th>
                       <SortHead k="points" label="Poin" sort={sort} setSort={setSort} align="right" />
                       <th className="th py-3.5 pl-8 w-44">Tier</th>
                       <SortHead k="titles" label="Juara 1" sort={sort} setSort={setSort} />

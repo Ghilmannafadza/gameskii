@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ChevronRight, Flame, Gamepad2, IdCard, LogIn, Menu, Search, ShieldCheck, Trophy, UploadCloud, Users, X } from 'lucide-react';
-import wordmark from '../assets/images/gameskii-wordmark-light.svg';
+import wordmark from '../assets/images/pamungkas-lockup.svg';
 import esiLogo from '../assets/images/esi-diy.png';
 import { useStore } from '../lib/store';
 import { href, navigate } from '../lib/router';
@@ -48,8 +48,8 @@ function LandingNav() {
   return (
     <header className={`sticky top-0 z-50 transition-colors ${scrolled ? 'bg-ink-950/90 backdrop-blur-xl border-b border-white/[0.06]' : 'bg-transparent'}`}>
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-3 sm:gap-6">
-        <a href={href('/')} className="flex items-center gap-3 shrink-0" aria-label="Gameskii">
-          <img src={wordmark} alt="Gameskii" className="h-[26px] w-auto" />
+        <a href={href('/')} className="flex items-center gap-3 shrink-0" aria-label="Pamungkas E-Sport">
+          <img src={wordmark} alt="Pamungkas E-Sport" className="h-[34px] sm:h-[38px] w-auto" />
         </a>
         <nav className="hidden lg:flex items-center gap-1 text-[13.5px]" aria-label="Navigasi halaman">
           {links.map(([l, id]) => (
@@ -185,7 +185,7 @@ function LandingLeaderboard() {
         </div>
         <label className="relative flex-1 min-w-[200px] lg:max-w-[300px] lg:ml-auto">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari IGN atau Gameskii ID..." className="input !h-10 !py-0 !pl-10" aria-label="Cari atlet" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari IGN atau ID Pamungkas..." className="input !h-10 !py-0 !pl-10" aria-label="Cari atlet" />
         </label>
       </div>
 
@@ -218,7 +218,7 @@ function LandingLeaderboard() {
                     <tr className="text-left">
                       <th className="th pl-6 py-3.5 w-20">Rank</th>
                       <th className="th py-3.5">Atlet</th>
-                      <th className="th py-3.5">Gameskii ID</th>
+                      <th className="th py-3.5">ID Pamungkas</th>
                       <th className="th py-3.5 text-right">Poin</th>
                       <th className="th py-3.5 pl-8 w-44">Tier</th>
                       <th className="th py-3.5">Juara 1</th>
@@ -281,8 +281,8 @@ export default function Landing() {
   const heroSeeds = leaderboard.slice(0, 5).map((a) => a.uid_fingerprint || a.ign);
 
   useEffect(() => {
-    document.title = 'Gameskii DIY | Leaderboard Esports Yogyakarta';
-    return () => { document.title = 'Gameskii DIY | Paspor Atlet & Leaderboard Esports'; };
+    document.title = 'Pamungkas E-Sport | Leaderboard Esports D.I. Yogyakarta';
+    return () => { document.title = 'Pamungkas E-Sport | Paspor Atlet & Leaderboard'; };
   }, []);
 
   return (
@@ -386,7 +386,7 @@ export default function Landing() {
           <SectionHeading title="Cara Kerja" subtitle="Dari podium ke paspor atlet" />
           <ol className="grid md:grid-cols-3 gap-3">
             {[
-              [IdCard, 'Buat paspor', 'Daftar dengan email, lalu isi game, UID, wilayah, dan role. Kamu mendapat Gameskii ID.'],
+              [IdCard, 'Buat paspor', 'Daftar dengan email, lalu isi game, UID, wilayah, dan role. Kamu mendapat ID Pamungkas.'],
               [UploadCloud, 'Klaim atau ajukan hasil', 'UID cocok dengan arsip? Ajukan klaim. Juara di turnamen baru? Upload screenshot klasemen.'],
               [ShieldCheck, 'Diverifikasi panitia', 'Panitia ESI DIY memeriksa bukti. Setelah terverifikasi, poin masuk leaderboard.'],
             ].map(([Icon, t, d], i) => {
@@ -454,7 +454,7 @@ export function LandingFooter() {
       </div>
       <div className="border-t border-white/[0.05]">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-muted">
-          <img src={wordmark} alt="Gameskii" className="h-4 w-auto opacity-80" />
+          <img src={wordmark} alt="Pamungkas E-Sport" className="h-7 w-auto opacity-90" />
           <span>© {new Date().getFullYear()} {ESI_DIY.name}</span>
         </div>
       </div>

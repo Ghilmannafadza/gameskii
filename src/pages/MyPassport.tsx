@@ -99,7 +99,7 @@ export default function MyPassport() {
       <EmptyState
         icon={LogIn}
         title="Masuk untuk melihat paspormu"
-        text="Buat akun gratis, lalu terbitkan paspor atlet digital dengan Gameskii ID."
+        text="Buat akun gratis, lalu terbitkan paspor atlet digital dengan ID Pamungkas."
         action={<div className="flex justify-center gap-2"><button className="btn btn-gold" onClick={() => openAuth('signup')}>Daftar</button><button className="btn btn-dark" onClick={() => openAuth('signin')}>Masuk</button></div>}
       />
     );

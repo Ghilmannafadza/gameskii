@@ -36,7 +36,7 @@ export default function Settings() {
     };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    a.download = 'gameskii-data-saya.json';
+    a.download = 'pamungkas-data-saya.json';
     a.click();
   };
 
@@ -71,7 +71,7 @@ export default function Settings() {
                 <dl className="grid grid-cols-3 gap-y-3 text-[14px]">
                   <dt className="text-muted">Email</dt><dd className="col-span-2 text-white">{account.email}</dd>
                   <dt className="text-muted">Peran</dt><dd className="col-span-2 text-white">{account.role === 'referee' ? 'Panitia (demo)' : 'Atlet'}</dd>
-                  <dt className="text-muted">Gameskii ID</dt><dd className="col-span-2 text-white font-mono">{profile?.gameskii_id || '-'}</dd>
+                  <dt className="text-muted">ID Pamungkas</dt><dd className="col-span-2 text-white font-mono">{profile?.gameskii_id || '-'}</dd>
                   <dt className="text-muted">Bergabung</dt><dd className="col-span-2 text-white">{new Date(account.created_at).toLocaleDateString('id-ID', { dateStyle: 'long' })}</dd>
                 </dl>
                 <button className="btn btn-dark" onClick={openOnboarding}>{profile ? 'Edit Paspor' : 'Buat Paspor'}</button>
@@ -129,7 +129,7 @@ export default function Settings() {
           <div className="space-y-4 max-w-2xl">
             <h2 className="h-section">Data & Privasi</h2>
             <ul className="text-[13px] text-soft list-disc pl-5 space-y-1.5">
-              <li>Publik hanya melihat IGN, Gameskii ID, wilayah, role, tim, dan 4 digit terakhir UID.</li>
+              <li>Publik hanya melihat IGN, ID Pamungkas, wilayah, role, tim, dan 4 digit terakhir UID.</li>
               <li>Nama lengkap, WhatsApp, UID penuh, dan screenshot bukti hanya terlihat oleh pemilik dan panitia.</li>
               <li>Arsip kompetisi tidak memuat nama legal, nomor telepon, atau UID mentah, hanya fingerprint SHA-256.</li>
             </ul>

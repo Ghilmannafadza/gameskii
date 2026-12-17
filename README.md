@@ -1,4 +1,4 @@
-# Gameskii - Esports Athlete Passport & Leaderboard DIY (FFYK Pilot 10 Kompetisi)
+# Pamungkas E-Sport - Esports Athlete Passport & Leaderboard D.I. Yogyakarta
 
 Prototipe paspor atlet esports dan leaderboard prestasi podium untuk komunitas D.I. Yogyakarta. Versi 2 merombak alur (peran pengunjung/atlet/panitia, klaim UID, sanggahan) dan seluruh UI.
 

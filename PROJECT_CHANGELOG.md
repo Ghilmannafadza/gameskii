@@ -1,5 +1,12 @@
 # Changelog
 
+## v8 - Pamungkas E-Sport (2026-12-17)
+
+- Platform berganti nama menjadi **Pamungkas E-Sport**. "Gameskii ID" tampil sebagai "ID Pamungkas". Kode internal (`gameskii_id`, kunci localStorage) tidak diubah supaya data lama tetap terbaca.
+- Logo baru "Bilah": huruf P yang batangnya meruncing seperti bilah keris. Emas `#FFD21F` di atas navy `#0A1526`.
+- Dipasang di navbar & footer landing, modal masuk, panel kiri dashboard, kartu paspor, favicon (.svg + .ico), ikon iPhone/Android (`site.webmanifest`), dan gambar share link.
+- Kit logo lengkap + panduan pemakaian ada di folder `brand/`.
+
 ## v7 - Logo Gameskii & link preview (2026-11-20)
 
 - Logo diganti dengan logo resmi Gameskii (dari @gameskii.official), digambar ulang sebagai SVG: wordmark untuk navbar landing, modal masuk, footer; ikon jajar genjang untuk panel kiri, kartu paspor, dan favicon.

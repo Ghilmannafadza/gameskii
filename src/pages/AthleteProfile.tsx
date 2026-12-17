@@ -79,7 +79,7 @@ export default function AthleteProfile({ id }: { id: string }) {
   const { athleteById, state, profile, leaderboard } = useStore();
   const a = athleteById(id);
   if (!a) {
-    return <EmptyState icon={UserX} title="Atlet tidak ditemukan" text="Periksa kembali Gameskii ID atau cari di leaderboard." action={<a href={href('/leaderboard')} className="btn btn-dark">Buka leaderboard</a>} />;
+    return <EmptyState icon={UserX} title="Atlet tidak ditemukan" text="Periksa kembali ID Pamungkas atau cari di leaderboard." action={<a href={href('/leaderboard')} className="btn btn-dark">Buka leaderboard</a>} />;
   }
   const isMe = profile?.id === a.id;
   return (

@@ -10,7 +10,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   { q: 'UID saya cocok dengan riwayat, kenapa poinnya belum masuk?', a: <>UID Free Fire bisa dilihat siapa saja, jadi kecocokan UID belum membuktikan kepemilikan. Ajukan klaim di <a className="text-cyan hover:underline" href={href('/paspor')}>Paspor Saya</a>; panitia akan meminta bukti (misalnya konfirmasi kapten atau screenshot profil) sebelum memindahkan riwayat.</> },
   { q: 'Saya pindah tim. Apakah prestasi lama hilang?', a: <>Tidak. Prestasi tercatat ke atlet (UID), sementara nama tim disimpan sebagai keterangan saat event.</> },
   { q: 'Bagaimana cara menyanggah hasil orang lain?', a: <>Buka <a className="text-cyan hover:underline" href={href('/upload')}>Upload Hasil</a>, cari pengajuan di daftar “Hasil Terbaru”, lalu tekan Sanggah. Panitia memutuskan apakah hasil tetap berlaku atau dibatalkan, dan kedua pihak mendapat notifikasi.</> },
-  { q: 'Siapa yang bisa melihat data pribadi saya?', a: <>Nama lengkap, WhatsApp, UID penuh, dan screenshot bukti hanya untuk kamu dan panitia. Publik hanya melihat IGN, Gameskii ID, wilayah, role, dan 4 digit terakhir UID.</> },
+  { q: 'Siapa yang bisa melihat data pribadi saya?', a: <>Nama lengkap, WhatsApp, UID penuh, dan screenshot bukti hanya untuk kamu dan panitia. Publik hanya melihat IGN, ID Pamungkas, wilayah, role, dan 4 digit terakhir UID.</> },
 ];
 
 export default function Help() {
@@ -29,7 +29,7 @@ export default function Help() {
         ))}
       </div>
       <div className="rounded-xl bg-ink-800/70 px-5 py-4 text-[13px] text-soft max-w-3xl">
-        Butuh bantuan lain? Hubungi admin komunitas Free Fire Yogyakarta yang menyelenggarakan kompetisimu dan sebutkan Gameskii ID-mu.
+        Butuh bantuan lain? Hubungi admin komunitas Free Fire Yogyakarta yang menyelenggarakan kompetisimu dan sebutkan ID Pamungkas-mu.
       </div>
     </div>
   );

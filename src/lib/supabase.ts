@@ -42,7 +42,7 @@ export function getSupabaseClient(): SupabaseClient | null {
 
 // Copyable SQL schema for the application tables (separate from supabase/pilot_schema.sql).
 export const SUPABASE_SQL_SCHEMA = `-- ==========================================================
--- GAMESKII: ATHLETE PASSPORT, RESULT SUBMISSIONS, UID CLAIMS
+-- PAMUNGKAS E-SPORT: ATHLETE PASSPORT, RESULT SUBMISSIONS, UID CLAIMS
 -- Run in Supabase SQL Editor. Podium-only points: #1 +50, #2 +35, #3 +25.
 -- ==========================================================
 
