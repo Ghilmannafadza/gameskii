@@ -86,7 +86,6 @@ export default function AthleteProfile({ id }: { id: string }) {
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
       <div className="xl:col-span-5 space-y-4">
         <PassportCard athlete={a} showPrivate={isMe} />
-        {isMe && <a href={href('/paspor')} className="btn btn-gold w-full">Kelola paspor saya</a>}
       </div>
       <div className="xl:col-span-7 space-y-6">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

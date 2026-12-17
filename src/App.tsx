@@ -3,20 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React from 'react';
-import { Archive, Flame, Swords, Gauge, Gavel, Home, IdCard, LayoutGrid, LifeBuoy, Settings as SettingsIcon, Trophy, UploadCloud, User } from 'lucide-react';
+import { Archive, ClipboardList, FilePlus2, Flame, Swords, Gauge, Home, LayoutGrid, LifeBuoy, ScrollText, Settings as SettingsIcon, Trophy, User, Users, Wrench } from 'lucide-react';
 import { StoreProvider } from './lib/store';
-import { useRoute } from './lib/router';
+import { StaffProvider } from './lib/staff';
+import { navigate, useRoute } from './lib/router';
 import { Crumb, IconRail, MobileDrawer, MobileNav, Sidebar, TopTab, Topbar } from './components/layout';
 import { Toasts } from './components/ui';
 import { AuthModal } from './components/AuthModal';
-import { OnboardingModal } from './components/Onboarding';
 import Dashboard from './pages/Dashboard';
 import Competitions, { CompetitionDetail } from './pages/Competitions';
 import Leaderboard from './pages/Leaderboard';
 import AthleteProfile from './pages/AthleteProfile';
-import MyPassport from './pages/MyPassport';
-import SubmitResult from './pages/SubmitResult';
-import RefereePanel from './pages/RefereePanel';
+import { AccountCard, AnnouncementBar, AuditPage, MustChangePassword, PanelHome, PlatformSettingsPage, ReportsPage, UsersPage } from './pages/panel/Panel';
+import ReportEditor from './pages/panel/ReportEditor';
+import ReportView from './pages/panel/ReportView';
 import Settings from './pages/Settings';
 import Help from './pages/Help';
 import Landing, { ESI_DIY } from './pages/Landing';
@@ -93,25 +93,52 @@ function useScreen() {
       crumbs.push({ label: 'Leaderboard', to: '/leaderboard' }, { label: second || 'Atlet' });
       page = <AthleteProfile key={second} id={second || ''} />;
       break;
+    case 'panel': {
+      const third = route.segments[2];
+      crumbs = [{ label: 'Panel', to: '/panel' }];
+      icon = <ClipboardList className="h-4 w-4 text-gold" />;
+      if (second === 'laporan' && third === 'baru') {
+        icon = <FilePlus2 className="h-4 w-4 text-gold" />;
+        crumbs.push({ label: 'Laporan', to: '/panel/laporan' }, { label: 'Laporan baru' });
+        page = <ReportEditor />;
+      } else if (second === 'laporan' && third && route.segments[3] === 'ubah') {
+        crumbs.push({ label: 'Laporan', to: '/panel/laporan' }, { label: 'Ubah' });
+        page = <ReportEditor key={third} id={third} />;
+      } else if (second === 'laporan' && third) {
+        crumbs.push({ label: 'Laporan', to: '/panel/laporan' }, { label: 'Detail' });
+        page = <ReportView key={third} id={third} />;
+      } else if (second === 'laporan') {
+        crumbs.push({ label: 'Laporan' });
+        page = <ReportsPage />;
+      } else if (second === 'akun') {
+        icon = <Users className="h-4 w-4 text-gold" />;
+        crumbs.push({ label: 'Akun' });
+        page = <UsersPage />;
+      } else if (second === 'platform') {
+        icon = <Wrench className="h-4 w-4 text-gold" />;
+        crumbs.push({ label: 'Pengaturan platform' });
+        page = <PlatformSettingsPage />;
+      } else if (second === 'log') {
+        icon = <ScrollText className="h-4 w-4 text-gold" />;
+        crumbs.push({ label: 'Log aktivitas' });
+        page = <AuditPage />;
+      } else {
+        crumbs = [{ label: 'Panel' }];
+        page = <PanelHome />;
+      }
+      break;
+    }
     case 'paspor':
-      icon = <IdCard className="h-4 w-4 text-gold" />;
-      crumbs = [{ label: 'Navigasi', to: '/dashboard' }, { label: 'Paspor Saya' }];
-      page = <MyPassport />;
-      break;
     case 'upload':
-      icon = <UploadCloud className="h-4 w-4 text-gold" />;
-      crumbs = [{ label: 'Navigasi', to: '/dashboard' }, { label: 'Upload Hasil' }];
-      page = <SubmitResult presetComp={route.query.get('c') || undefined} />;
-      break;
     case 'panitia':
-      icon = <Gavel className="h-4 w-4 text-gold" />;
-      crumbs = [{ label: 'Navigasi', to: '/dashboard' }, { label: 'Panel Panitia' }];
-      page = <RefereePanel />;
+      // Alamat lama: arahkan ke panel.
+      setTimeout(() => navigate('/panel'), 0);
+      page = null;
       break;
     case 'pengaturan':
       icon = <SettingsIcon className="h-4 w-4 text-gold" />;
       crumbs = [{ label: 'Navigasi', to: '/dashboard' }, { label: 'Pengaturan' }];
-      page = <Settings />;
+      page = <Settings account={<AccountCard />} />;
       break;
     case 'bantuan':
       icon = <LifeBuoy className="h-4 w-4 text-gold" />;
@@ -138,7 +165,7 @@ function Root() {
       <>
         <ErrorBoundary><Landing /></ErrorBoundary>
         <AuthModal />
-        <OnboardingModal />
+        <MustChangePassword />
         <Toasts />
       </>
     );
@@ -155,6 +182,7 @@ function Shell() {
       <div className="flex-1 min-w-0 px-3 sm:px-5 lg:pl-4 lg:pr-5 pb-24 md:pb-10">
         <Topbar crumbs={crumbs} tabs={tabs} crumbIcon={icon} />
         <main className="pt-5 max-w-[1500px] mx-auto">
+          <AnnouncementBar />
           <ErrorBoundary>{page}</ErrorBoundary>
         </main>
         <footer className="max-w-[1500px] mx-auto mt-10 mb-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink-800/60 border border-white/[0.05] px-4 py-3">
@@ -171,7 +199,7 @@ function Shell() {
       <MobileNav path={path} />
       <MobileDrawer path={path} />
       <AuthModal />
-      <OnboardingModal />
+      <MustChangePassword />
       <Toasts />
     </div>
   );
@@ -179,8 +207,10 @@ function Shell() {
 
 export default function App() {
   return (
-    <StoreProvider>
-      <Root />
-    </StoreProvider>
+    <StaffProvider>
+      <StoreProvider>
+        <Root />
+      </StoreProvider>
+    </StaffProvider>
   );
 }

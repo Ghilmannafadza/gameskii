@@ -164,7 +164,7 @@ export function CompetitionDetail({ id }: { id: string }) {
         right={
           <div className="flex flex-wrap gap-2">
             <a href={c.source_url} target="_blank" rel="noreferrer" className="btn bg-white/10 hover:bg-white/15 text-white backdrop-blur"><FileSpreadsheet className="h-4 w-4" /> Sumber Data</a>
-            <a href={href(`/upload?c=${c.id}`)} className="btn btn-gold"><UploadCloud className="h-4 w-4" /> Ajukan Hasil</a>
+            {c.live ? <a href={c.source_url} target="_blank" rel="noreferrer" className="btn btn-gold"><UploadCloud className="h-4 w-4" /> Bukti hasil</a> : <a href={href('/panel/laporan/baru')} className="btn btn-gold"><UploadCloud className="h-4 w-4" /> Laporkan turnamen</a>}
           </div>
         }
       >

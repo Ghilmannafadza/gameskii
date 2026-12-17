@@ -2,6 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Bell,
   ChevronDown,
+  ClipboardCheck,
+  ClipboardList,
+  FilePlus2,
+  ScrollText,
+  Users,
+  Wrench,
   ChevronRight,
   CircleHelp,
   Gavel,
@@ -24,6 +30,8 @@ import {
 } from 'lucide-react';
 import mark from '../assets/images/pamungkas-mark.svg';
 import { useStore } from '../lib/store';
+import { useStaff } from '../lib/staff';
+import { ROLE_LABEL } from '../lib/api';
 import { href, navigate } from '../lib/router';
 import { GAMES } from '../lib/assets';
 import { COMPETITIONS } from '../data/pilot';
@@ -44,16 +52,16 @@ function greeting() {
 /* ---------------- Icon rail (far left) ---------------- */
 
 export function IconRail({ path }: { path: string }) {
-  const { state, setGameFilter, profile, leaderboard } = useStore();
-  const me = profile ? leaderboard.find((a) => a.id === profile.id) : undefined;
+  const { state, setGameFilter } = useStore();
+  const { user, openAuth } = useStaff();
   return (
     <aside className="hidden md:flex w-[60px] shrink-0 flex-col items-center py-4 gap-3 sticky top-0 h-screen">
       <a href={href('/')} className="block rounded-xl overflow-hidden ring-1 ring-white/10 h-10 w-10" aria-label="Halaman utama Pamungkas E-Sport" title="Halaman utama">
         <span className="h-full w-full grid place-items-center bg-ink-850"><img src={mark} alt="Pamungkas E-Sport" className="h-8 w-8" /></span>
       </a>
       <div className="w-7 h-px bg-line my-1" />
-      <a href={href(profile ? '/paspor' : '/dashboard')} title={profile ? profile.ign : 'Tamu'} className="block">
-        <Avatar seed={profile?.uid_fingerprint || profile?.ign || 'guest-gameskii'} size={34} ring level={me ? getTier(me.elo_points).level : undefined} />
+      <a href={href(user ? '/panel' : '/dashboard')} title={user ? `${user.name} · ${ROLE_LABEL[user.role]}` : 'Tamu'} className="block">
+        <Avatar seed={user?.email || 'guest-pamungkas'} size={34} ring />
       </a>
       <div className="w-7 h-px bg-line my-1" />
       <nav className="flex flex-col items-center gap-2.5" aria-label="Filter game">
@@ -75,10 +83,10 @@ export function IconRail({ path }: { path: string }) {
           );
         })}
         <button
-          onClick={() => navigate('/upload')}
-          className={`tip mt-1 h-[38px] w-[38px] rounded-[11px] border border-dashed grid place-items-center transition ${path === '/upload' ? 'text-gold border-gold' : 'border-white/20 text-soft hover:text-white hover:border-white/50'}`}
-          data-tip="Upload hasil turnamen"
-          aria-label="Upload hasil turnamen"
+          onClick={() => (user ? navigate(user.role === 'admin_esi' ? '/panel' : '/panel/laporan/baru') : openAuth('signup'))}
+          className={`tip mt-1 h-[38px] w-[38px] rounded-[11px] border border-dashed grid place-items-center transition ${path === '/panel' ? 'text-gold border-gold' : 'border-white/20 text-soft hover:text-white hover:border-white/50'}`}
+          data-tip={user?.role === 'admin_esi' ? 'Antrian verifikasi' : 'Laporkan hasil turnamen'}
+          aria-label="Laporkan hasil turnamen"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -116,50 +124,53 @@ function NavLink({ to, icon: Icon, label, count, active, onClick }: { to: string
 }
 
 export function SidebarContent({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
-  const { account, profile, isReferee, state, openAuth, signOut, dismissPromo, claimCandidate, leaderboard } = useStore();
-  const me = profile ? leaderboard.find((a) => a.id === profile.id) : undefined;
-  const pending = state.submissions.filter((s) => s.status === 'Pending Review' || s.status === 'Disputed').length + state.claims.filter((c) => c.status === 'pending').length;
+  const { user, openAuth, signOut, tasks, feedStatus } = useStaff();
+  const { state, dismissPromo } = useStore();
   const is = (p: string) => (p === '/' ? path === '/' : path === p || path.startsWith(p + '/'));
-  const name = profile?.ign || (account ? account.email.split('@')[0] : 'Tamu');
-
-  const promo = !state.promoDismissed && (!profile || claimCandidate);
+  const full = typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '').split('?')[0] : '';
+  const isFull = (p: string) => full === p || full.startsWith(p + '/');
 
   return (
     <div className="flex flex-col h-full">
       <div className="px-5 pt-7">
-        <a href={href(profile ? `/atlet/${profile.gameskii_id}` : '/paspor')} className="inline-block" aria-label="Profil saya">
-          <Avatar seed={profile?.uid_fingerprint || profile?.ign || 'guest-gameskii'} size={62} ring level={me ? getTier(me.elo_points).level : undefined} />
+        <a href={href(user ? '/panel' : '/dashboard')} className="inline-block" aria-label="Panel saya">
+          <Avatar seed={user?.email || 'guest-pamungkas'} size={62} ring />
         </a>
         <p className="mt-4 text-[13px] text-soft">{greeting()}</p>
-        <p className="text-[21px] font-semibold text-white leading-tight truncate">{name}</p>
-        {me ? (
-          <div className="mt-3">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-soft">{getTier(me.elo_points).name}</span>
-              <span className="font-mono text-muted num">{me.elo_points}{getTier(me.elo_points).next ? ` / ${getTier(me.elo_points).next!.min}` : ''}</span>
-            </div>
-            <div className="mt-1.5 h-[5px] rounded-full bg-ink-950/60 overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-cyan to-gold" style={{ width: `${Math.max(4, getTier(me.elo_points).progress)}%` }} />
-            </div>
-          </div>
+        <p className="text-[21px] font-semibold text-white leading-tight truncate">{user ? user.name.split(' ')[0] : 'Tamu'}</p>
+        {user ? (
+          <>
+            <p className="text-[12px] text-muted truncate mt-0.5">{user.org_name}</p>
+            <span className={`mt-3 inline-flex items-center gap-1.5 rounded-md px-2 py-[3px] text-[11px] ${user.role === 'super_admin' ? 'bg-gold/15 text-gold' : user.role === 'admin_esi' ? 'bg-cyan/12 text-cyan' : 'bg-white/[0.07] text-soft'}`}>
+              <span className={`status-dot ${user.role === 'super_admin' ? 'bg-gold' : user.role === 'admin_esi' ? 'bg-cyan' : 'bg-soft'}`} />
+              {ROLE_LABEL[user.role]}
+            </span>
+          </>
         ) : (
-          <p className="mt-1 text-[12px] text-muted">{account ? 'Paspor belum dibuat' : 'Belum masuk'}</p>
+          <p className="mt-1 text-[12px] text-muted">Belum masuk</p>
         )}
-        {isReferee && <span className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-cyan/12 text-cyan px-2 py-[3px] text-[11px]"><span className="status-dot bg-cyan" />Mode panitia</span>}
       </div>
       <div className="mx-5 my-5 h-px bg-line" />
       <nav className="px-3 flex flex-col gap-1" aria-label="Navigasi utama">
-                <NavLink to="/dashboard" icon={Home} label="Dashboard" active={is('/dashboard')} onClick={onNavigate} />
-        <p className="section-label px-2 mt-4 mb-2">Navigasi</p>
+        <NavLink to="/dashboard" icon={Home} label="Dashboard" active={is('/dashboard')} onClick={onNavigate} />
+        <p className="section-label px-2 mt-4 mb-2">Publik</p>
         <NavLink to="/kompetisi" icon={Swords} label="Kompetisi" count={COMPETITIONS.length} active={is('/kompetisi')} onClick={onNavigate} />
         <NavLink to="/leaderboard" icon={Trophy} label="Leaderboard" active={is('/leaderboard') || is('/atlet')} onClick={onNavigate} />
-        <NavLink to="/paspor" icon={IdCard} label="Paspor Saya" active={is('/paspor')} onClick={onNavigate} />
-        <NavLink to="/upload" icon={UploadCloud} label="Upload Hasil" active={is('/upload')} onClick={onNavigate} />
-        {isReferee && <NavLink to="/panitia" icon={Gavel} label="Panel Panitia" count={pending} active={is('/panitia')} onClick={onNavigate} />}
-        <p className="section-label px-2 mt-4 mb-2">Konfigurasi</p>
+        {user && (
+          <>
+            <p className="section-label px-2 mt-4 mb-2">{user.role === 'penyelenggara' ? 'Penyelenggara' : user.role === 'admin_esi' ? 'Admin ESI DIY' : 'Super Admin'}</p>
+            <NavLink to="/panel" icon={user.role === 'penyelenggara' ? ClipboardList : ClipboardCheck} label={user.role === 'penyelenggara' ? 'Panel saya' : 'Verifikasi'} count={tasks} active={full === '/panel' || full === ''} onClick={onNavigate} />
+            {user.role !== 'admin_esi' && <NavLink to="/panel/laporan/baru" icon={FilePlus2} label="Laporan baru" active={isFull('/panel/laporan/baru')} onClick={onNavigate} />}
+            <NavLink to="/panel/laporan" icon={ScrollText} label="Semua laporan" active={isFull('/panel/laporan') && !isFull('/panel/laporan/baru')} onClick={onNavigate} />
+            {user.role !== 'penyelenggara' && <NavLink to="/panel/akun" icon={Users} label={user.role === 'super_admin' ? 'Kelola akun' : 'Penyelenggara'} active={isFull('/panel/akun')} onClick={onNavigate} />}
+            {user.role === 'super_admin' && <NavLink to="/panel/platform" icon={Wrench} label="Pengaturan platform" active={isFull('/panel/platform')} onClick={onNavigate} />}
+            {user.role === 'super_admin' && <NavLink to="/panel/log" icon={Gavel} label="Log aktivitas" active={isFull('/panel/log')} onClick={onNavigate} />}
+          </>
+        )}
+        <p className="section-label px-2 mt-4 mb-2">Lainnya</p>
         <NavLink to="/bantuan" icon={LifeBuoy} label="Bantuan" active={is('/bantuan')} onClick={onNavigate} />
-        <NavLink to="/pengaturan" icon={Settings} label="Pengaturan" active={is('/pengaturan')} onClick={onNavigate} />
-        {account ? (
+        <NavLink to="/pengaturan" icon={Settings} label="Pengaturan akun" active={is('/pengaturan')} onClick={onNavigate} />
+        {user ? (
           <button onClick={() => { signOut(); onNavigate?.(); }} className="nav-item text-left">
             <LogOut />
             <span>Keluar</span>
@@ -167,13 +178,13 @@ export function SidebarContent({ path, onNavigate }: { path: string; onNavigate?
         ) : (
           <button onClick={() => { openAuth('signin'); onNavigate?.(); }} className="nav-item text-left">
             <LogIn />
-            <span>Masuk / Daftar</span>
+            <span>Masuk</span>
           </button>
         )}
       </nav>
 
-      {promo && (
-        <div className="mt-auto p-4">
+      <div className="mt-auto p-4 space-y-3">
+        {!user && !state.promoDismissed && (
           <div className="promo-card relative rounded-2xl p-4 pt-5 overflow-hidden border border-white/10">
             <svg viewBox="0 0 200 200" className="absolute -right-16 -top-16 h-48 w-48 text-white/[0.07]" fill="none" stroke="currentColor" aria-hidden="true">
               <circle cx="100" cy="100" r="40" /><circle cx="100" cy="100" r="62" /><circle cx="100" cy="100" r="84" />
@@ -182,23 +193,20 @@ export function SidebarContent({ path, onNavigate }: { path: string; onNavigate?
               <X className="h-4 w-4" />
             </button>
             <div className="relative h-10 w-10 rounded-[10px] bg-cyan grid place-items-center text-ink-950 shadow-[0_8px_20px_-6px_rgba(44,198,239,.7)]">
-              <IdCard className="h-5 w-5" />
+              <UploadCloud className="h-5 w-5" />
             </div>
-            <p className="relative mt-3 text-[15px] font-semibold text-white leading-snug">
-              {profile ? 'Riwayat podium-mu ditemukan' : 'Buat paspor atlet digitalmu'}
-            </p>
-            <p className="text-[12px] text-white/65 mt-1.5 leading-relaxed">
-              {profile ? `${claimCandidate?.matches_played || 0} podium cocok dengan UID-mu. Ajukan klaim ke panitia.` : 'Tautkan UID Free Fire untuk menarik prestasi dari 10 kompetisi.'}
-            </p>
-            <button
-              onClick={() => { profile ? navigate('/paspor') : account ? navigate('/paspor') : openAuth('signup'); onNavigate?.(); }}
-              className="relative btn w-full mt-4 bg-[#5d92d6] hover:bg-[#6ea1e2] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25)]"
-            >
-              {profile ? 'Ajukan Klaim' : 'Mulai Sekarang'}
+            <p className="relative mt-3 text-[15px] font-semibold text-white leading-snug">Penyelenggara turnamen?</p>
+            <p className="text-[12px] text-white/65 mt-1.5 leading-relaxed">Laporkan hasil turnamenmu. Setelah diverifikasi ESI DIY, juara langsung masuk leaderboard.</p>
+            <button onClick={() => { openAuth('signup'); onNavigate?.(); }} className="relative btn w-full mt-4 bg-[#5d92d6] hover:bg-[#6ea1e2] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25)]">
+              Daftar gratis
             </button>
           </div>
-        </div>
-      )}
+        )}
+        <p className="px-2 text-[11px] text-muted flex items-center gap-1.5">
+          <span className={`status-dot ${feedStatus === 'ok' ? 'bg-emerald-300' : feedStatus === 'loading' ? 'bg-soft' : 'bg-amber-300'}`} />
+          {feedStatus === 'ok' ? 'Data tersinkron' : feedStatus === 'loading' ? 'Memuat data' : 'Mode offline'}
+        </p>
+      </div>
     </div>
   );
 }
@@ -242,12 +250,15 @@ function useClickOutside(ref: React.RefObject<HTMLElement | null>, onOut: () => 
 }
 
 export function Topbar({ crumbs, tabs, crumbIcon }: { crumbs: Crumb[]; tabs?: TopTab[]; crumbIcon?: React.ReactNode }) {
-  const { account, profile, state, openAuth, signOut, markNotificationsRead, toggleSidebar, setMobileNavOpen } = useStore();
+  const { toggleSidebar, setMobileNavOpen } = useStore();
+  const { user: account, openAuth, signOut, tasks } = useStaff();
   const [menu, setMenu] = useState<false | 'user' | 'bell'>(false);
   const ref = useRef<HTMLDivElement>(null);
   useClickOutside(ref, () => setMenu(false));
-  const notes = account ? state.notifications.filter((n) => n.account_id === account.id) : [];
-  const unread = notes.filter((n) => !n.read).length;
+  const notes = account && tasks > 0
+    ? [{ id: 'tasks', text: account.role === 'penyelenggara' ? `${tasks} laporan perlu revisi dari ESI DIY.` : `${tasks} laporan menunggu verifikasi.`, link: '/panel', at: new Date().toISOString() }]
+    : [];
+  const unread = notes.length;
 
   return (
     <header className="sticky top-0 z-40 pt-3">
@@ -286,7 +297,7 @@ export function Topbar({ crumbs, tabs, crumbIcon }: { crumbs: Crumb[]; tabs?: To
           </a>
           <div className="relative">
             <button
-              onClick={() => { setMenu(menu === 'bell' ? false : 'bell'); if (menu !== 'bell') markNotificationsRead(); }}
+              onClick={() => setMenu(menu === 'bell' ? false : 'bell')}
               className="relative h-9 w-9 grid place-items-center rounded-lg text-soft hover:text-white hover:bg-white/5"
               aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ''}`}
             >
@@ -297,13 +308,12 @@ export function Topbar({ crumbs, tabs, crumbIcon }: { crumbs: Crumb[]; tabs?: To
               <div className="absolute right-0 mt-2 w-80 rounded-xl bg-ink-800 border border-line shadow-2xl p-2 fade-in">
                 <p className="th px-2 py-1.5">Notifikasi</p>
                 {notes.length === 0 ? (
-                  <p className="text-[13px] text-muted px-2 py-4">{account ? 'Belum ada notifikasi.' : 'Masuk untuk melihat notifikasi.'}</p>
+                  <p className="text-[13px] text-muted px-2 py-4">{account ? 'Tidak ada tugas yang menunggu.' : 'Masuk untuk melihat notifikasi.'}</p>
                 ) : (
                   <div className="max-h-80 overflow-y-auto">
                     {notes.slice(0, 12).map((n) => (
                       <a key={n.id} href={href(n.link || '/dashboard')} onClick={() => setMenu(false)} className="block rounded-lg px-2 py-2 hover:bg-white/5">
                         <p className="text-[13px] text-white leading-snug">{n.text}</p>
-                        <p className="text-[11px] text-muted mt-0.5 font-mono">{new Date(n.at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</p>
                       </a>
                     ))}
                   </div>
@@ -315,14 +325,14 @@ export function Topbar({ crumbs, tabs, crumbIcon }: { crumbs: Crumb[]; tabs?: To
           {account ? (
             <div className="relative">
               <button onClick={() => setMenu(menu === 'user' ? false : 'user')} className="flex items-center gap-2 rounded-lg pl-1.5 pr-2 py-1 hover:bg-white/5" aria-haspopup="menu" aria-expanded={menu === 'user'}>
-                <Avatar seed={profile?.uid_fingerprint || profile?.ign || 'guest-gameskii'} size={26} />
-                <span className="hidden sm:block text-[13px] text-white max-w-[120px] truncate">{profile?.ign || account.email.split('@')[0]}</span>
+                <Avatar seed={account.email} size={26} />
+                <span className="hidden sm:block text-[13px] text-white max-w-[120px] truncate">{account.name.split(' ')[0]}</span>
                 <ChevronDown className="h-3.5 w-3.5 text-muted" />
               </button>
               {menu === 'user' && (
                 <div className="absolute right-0 mt-2 w-56 rounded-xl bg-ink-800 border border-line shadow-2xl p-1.5 fade-in" role="menu">
-                  <p className="px-3 py-2 text-[11px] text-muted truncate">{account.email}</p>
-                  <a href={href('/paspor')} onClick={() => setMenu(false)} className="block rounded-lg px-3 py-2 text-[13px] text-white hover:bg-white/5" role="menuitem">Paspor Saya</a>
+                  <p className="px-3 py-2 text-[11px] text-muted truncate">{account.email} · {ROLE_LABEL[account.role]}</p>
+                  <a href={href('/panel')} onClick={() => setMenu(false)} className="block rounded-lg px-3 py-2 text-[13px] text-white hover:bg-white/5" role="menuitem">Panel saya</a>
                   <a href={href('/pengaturan')} onClick={() => setMenu(false)} className="block rounded-lg px-3 py-2 text-[13px] text-white hover:bg-white/5" role="menuitem">Pengaturan</a>
                   <button onClick={() => { setMenu(false); signOut(); }} className="w-full text-left rounded-lg px-3 py-2 text-[13px] text-[#ff8db3] hover:bg-white/5" role="menuitem">Keluar</button>
                 </div>
@@ -359,9 +369,9 @@ export function MobileNav({ path }: { path: string }) {
   const items = [
     { to: '/dashboard', label: 'Beranda', icon: Home },
     { to: '/kompetisi', label: 'Kompetisi', icon: Swords },
-    { to: '/upload', label: 'Upload', icon: Plus, primary: true },
+    { to: '/panel', label: 'Panel', icon: ClipboardList, primary: true },
     { to: '/leaderboard', label: 'Ranking', icon: Trophy },
-    { to: '/paspor', label: 'Paspor', icon: IdCard },
+    { to: '/pengaturan', label: 'Akun', icon: Settings },
   ];
   return (
     <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-white/5 safe-bottom" aria-label="Navigasi bawah">

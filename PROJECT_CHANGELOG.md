@@ -1,5 +1,15 @@
 # Changelog
 
+## v9 - Database Cloudflare D1 dan tiga peran akun (2026-12-17)
+
+- Backend baru: Cloudflare Worker `pamungkas-api` + D1 `pamungkas-db` di https://api-pamungkas.zieads.com (kode di folder `worker/`).
+- Tiga peran: **Super Admin** (pantau semua data, kelola akun, pengaturan platform, log aktivitas), **Admin ESI DIY** (verifikasi laporan), **Penyelenggara** (daftar sendiri dari halaman utama, laporkan hasil turnamen).
+- Alur laporan: penyelenggara mengisi formulir atau mengunggah format .xlsx/.csv, lalu kirim. Admin ESI DIY menyetujui, meminta revisi, atau menolak. Laporan yang disetujui langsung tampil di halaman utama, dashboard, kompetisi, dan leaderboard (data dicek ulang tiap 60 detik).
+- Format laporan resmi `public/format-laporan-pamungkas.xlsx`: tab Petunjuk, Info Turnamen, Klasemen, Pemain, Pilihan, dengan dropdown, validasi, dan kolom cek otomatis.
+- Sertifikat (PNG, ada QR verifikasi) dan paspor pemain bisa diunduh dari laporan yang disetujui, per pemain atau semua sekaligus (.zip).
+- Halaman atlet lama (Paspor Saya, Upload Hasil, Panel Panitia) diganti panel baru. Halaman publik tetap.
+- Password diacak di browser (PBKDF2) sebelum dikirim, lalu diacak lagi di server dengan garam acak.
+
 ## v8 - Pamungkas E-Sport (2026-12-17)
 
 - Platform berganti nama menjadi **Pamungkas E-Sport**. "Gameskii ID" tampil sebagai "ID Pamungkas". Kode internal (`gameskii_id`, kunci localStorage) tidak diubah supaya data lama tetap terbaca.

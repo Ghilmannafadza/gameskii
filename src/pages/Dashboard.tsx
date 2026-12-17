@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Flame, Gamepad2, Search, Trophy } from 'lucide-react';
 import { useStore } from '../lib/store';
+import { useStaff } from '../lib/staff';
 import { avatarFor as avatarSrc } from '../lib/avatar';
 import { href, navigate } from '../lib/router';
 import { GAMES, IMG, imageForCompetition } from '../lib/assets';
@@ -115,7 +116,8 @@ function Spotlight() {
 /* ---------------- Page ---------------- */
 
 export default function Dashboard() {
-  const { leaderboard, state, profile, openAuth, account } = useStore();
+  const { leaderboard, state } = useStore();
+  const { user: staff, openAuth: openStaffAuth } = useStaff();
   const [order, setOrder] = useState('featured');
   const [audit, setAudit] = useState('all');
   const [q, setQ] = useState('');
@@ -199,15 +201,13 @@ export default function Dashboard() {
               <span className="text-gold">Esports</span> Jogja
             </h1>
             <p className="text-[14px] text-soft mt-3 max-w-lg leading-relaxed">
-              Podium dari {PILOT_STATS.competitions} kompetisi Free Fire di Yogyakarta, dicatat per pemain lewat UID. Pindah tim tidak menghapus prestasi.
+              Podium dari {PILOT_STATS.competitions} kompetisi esports di Yogyakarta, dicatat per pemain lewat UID dan diverifikasi Pengurus ESI DIY. Pindah tim tidak menghapus prestasi.
             </p>
             <div className="flex flex-wrap gap-2.5 mt-6">
-              {!account ? (
-                <button onClick={() => openAuth('signup')} className="btn btn-gold !px-4">Buat Paspor Atlet <ArrowRight className="h-4 w-4" /></button>
-              ) : !profile ? (
-                <button onClick={() => navigate('/paspor')} className="btn btn-gold !px-4">Lengkapi Paspor <ArrowRight className="h-4 w-4" /></button>
+              {!staff ? (
+                <button onClick={() => openStaffAuth('signup')} className="btn btn-gold !px-4">Daftar Penyelenggara <ArrowRight className="h-4 w-4" /></button>
               ) : (
-                <button onClick={() => navigate('/upload')} className="btn btn-gold !px-4">Upload Hasil Baru <ArrowRight className="h-4 w-4" /></button>
+                <button onClick={() => navigate(staff.role === 'admin_esi' ? '/panel' : '/panel/laporan/baru')} className="btn btn-gold !px-4">{staff.role === 'admin_esi' ? 'Antrian Verifikasi' : 'Laporkan Turnamen'} <ArrowRight className="h-4 w-4" /></button>
               )}
               <a href={href('/leaderboard')} className="btn bg-white/10 hover:bg-white/15 text-white backdrop-blur">Lihat Leaderboard</a>
             </div>

@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronRight, Flame, Gamepad2, IdCard, LogIn, Menu, Search, ShieldCheck, Trophy, UploadCloud, Users, X } from 'lucide-react';
+import { ArrowRight, Building2, ChevronRight, Download, FileSpreadsheet, Flame, Gamepad2, IdCard, LogIn, Menu, Search, ShieldCheck, Trophy, UploadCloud, Users, X } from 'lucide-react';
 import wordmark from '../assets/images/pamungkas-lockup.svg';
 import esiLogo from '../assets/images/esi-diy.png';
 import { useStore } from '../lib/store';
+import { useStaff } from '../lib/staff';
+import { DEFAULT_TEMPLATE_XLSX } from '../lib/api';
 import { href, navigate } from '../lib/router';
 import { GAMES, GAME_COVERS, IMG } from '../lib/assets';
 import { COMPETITIONS, PILOT_STATS, getAthletesForCompetition } from '../data/pilot';
@@ -30,7 +32,7 @@ function openLadder(game: GameName | 'all', setGameFilter: (g: GameName | 'all')
 /* ---------------- Nav ---------------- */
 
 function LandingNav() {
-  const { account, profile, openAuth } = useStore();
+  const { user: account, openAuth } = useStaff();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -57,17 +59,26 @@ function LandingNav() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          {!account && (
-            <button onClick={() => openAuth('signin')} className="hidden sm:inline-flex btn btn-ghost">
-              <LogIn className="h-4 w-4" /> Masuk
-            </button>
+          {account ? (
+            <a href={href('/panel')} className="btn btn-gold">
+              <Avatar seed={account.email} size={20} />
+              <span className="hidden sm:inline">Panel saya</span>
+              <span className="sm:hidden">Panel</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          ) : (
+            <>
+              <button onClick={() => openAuth('signin')} className="hidden sm:inline-flex btn btn-ghost">
+                <LogIn className="h-4 w-4" /> Masuk
+              </button>
+              <button onClick={() => openAuth('signup')} className="hidden md:inline-flex btn btn-dark">Daftar Penyelenggara</button>
+              <a href={href('/dashboard')} className="btn btn-gold">
+                <span className="hidden sm:inline">Buka Dashboard</span>
+                <span className="sm:hidden">Dashboard</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </>
           )}
-          <a href={href('/dashboard')} className="btn btn-gold">
-            {profile && <Avatar seed={profile.uid_fingerprint || profile.ign} size={20} />}
-            <span className="hidden sm:inline">Buka Dashboard</span>
-            <span className="sm:hidden">Dashboard</span>
-            <ArrowRight className="h-4 w-4" />
-          </a>
           <button onClick={() => setOpen(!open)} className="lg:hidden h-10 w-10 grid place-items-center rounded-lg text-soft hover:text-white hover:bg-white/5" aria-label="Menu" aria-expanded={open}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -78,7 +89,8 @@ function LandingNav() {
           {links.map(([l, id]) => (
             <button key={id} onClick={() => { setOpen(false); scrollToId(id); }} className="block w-full text-left px-3 py-2.5 rounded-lg text-white hover:bg-white/5">{l}</button>
           ))}
-          {!account && <button onClick={() => { setOpen(false); openAuth('signin'); }} className="block w-full text-left px-3 py-2.5 rounded-lg text-gold hover:bg-white/5">Masuk / Daftar</button>}
+          {!account && <button onClick={() => { setOpen(false); openAuth('signin'); }} className="block w-full text-left px-3 py-2.5 rounded-lg text-gold hover:bg-white/5">Masuk</button>}
+          {!account && <button onClick={() => { setOpen(false); openAuth('signup'); }} className="block w-full text-left px-3 py-2.5 rounded-lg text-white hover:bg-white/5">Daftar sebagai penyelenggara</button>}
         </div>
       )}
     </header>
@@ -88,7 +100,8 @@ function LandingNav() {
 /* ---------------- Top 3 card (same anatomy as the dashboard tournament card) ---------------- */
 
 function GameTop3Card({ game }: { game: GameName }) {
-  const { boardFor, setGameFilter, account, openAuth } = useStore();
+  const { boardFor, setGameFilter } = useStore();
+  const { user: account, openAuth } = useStaff();
   const board = boardFor(game);
   const ranked = board.filter((a) => a.podiums > 0);
   const top = ranked.slice(0, 3);
@@ -148,7 +161,7 @@ function GameTop3Card({ game }: { game: GameName }) {
         ) : (
           <>
             <span className="text-[12px] text-muted">Belum ada hasil terverifikasi</span>
-            <button onClick={() => (account ? navigate('/upload') : openAuth('signup'))} className="ml-auto text-[12px] text-gold hover:underline inline-flex items-center gap-0.5 shrink-0">Ajukan hasil <ChevronRight className="h-3.5 w-3.5" /></button>
+            <button onClick={() => (account ? navigate('/panel/laporan/baru') : openAuth('signup'))} className="ml-auto text-[12px] text-gold hover:underline inline-flex items-center gap-0.5 shrink-0">Laporkan turnamen <ChevronRight className="h-3.5 w-3.5" /></button>
           </>
         )}
       </div>
@@ -276,8 +289,13 @@ function LandingLeaderboard() {
 /* ---------------- Page ---------------- */
 
 export default function Landing() {
-  const { leaderboard, account, profile, openAuth } = useStore();
-  const featured = useMemo(() => [...COMPETITIONS].sort((a, b) => getAthletesForCompetition(b.id).length - getAthletesForCompetition(a.id).length).slice(0, 4), []);
+  const { leaderboard } = useStore();
+  const { user: account, openAuth } = useStaff();
+  const featured = useMemo(
+    () => [...COMPETITIONS].sort((a, b) => Number(!!b.live) - Number(!!a.live) || (b.live?.end_date || b.year).localeCompare(a.live?.end_date || a.year) || getAthletesForCompetition(b.id).length - getAthletesForCompetition(a.id).length).slice(0, 4),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [leaderboard],
+  );
   const heroSeeds = leaderboard.slice(0, 5).map((a) => a.uid_fingerprint || a.ign);
 
   useEffect(() => {
@@ -303,11 +321,15 @@ export default function Landing() {
                 <span className="text-gold">D.I. Yogyakarta</span>
               </h1>
               <p className="text-[15px] text-soft mt-4 max-w-lg leading-relaxed">
-                Peringkat atlet dari kompetisi yang tercatat di ESI DIY. Setiap poin berasal dari podium dan bisa ditelusuri ke klasemen aslinya.
+                Peringkat atlet dari turnamen yang dilaporkan penyelenggara dan diverifikasi Pengurus ESI DIY. Setiap poin bisa ditelusuri ke klasemen aslinya.
               </p>
               <div className="flex flex-wrap gap-2.5 mt-7">
                 <a href={href('/dashboard')} className="btn btn-gold !px-5">Buka Dashboard <ArrowRight className="h-4 w-4" /></a>
-                <button onClick={() => scrollToId('leaderboard')} className="btn bg-white/10 hover:bg-white/15 text-white backdrop-blur !px-5">Lihat Leaderboard</button>
+                {account ? (
+                  <a href={href('/panel')} className="btn bg-white/10 hover:bg-white/15 text-white backdrop-blur !px-5">Panel saya</a>
+                ) : (
+                  <button onClick={() => openAuth('signup')} className="btn bg-white/10 hover:bg-white/15 text-white backdrop-blur !px-5">Daftar sebagai Penyelenggara</button>
+                )}
               </div>
             </div>
 
@@ -383,12 +405,13 @@ export default function Landing() {
 
         {/* ============ HOW IT WORKS ============ */}
         <section id="cara-kerja" className="scroll-mt-24 rounded-2xl panel p-5 sm:p-7">
-          <SectionHeading title="Cara Kerja" subtitle="Dari podium ke paspor atlet" />
-          <ol className="grid md:grid-cols-3 gap-3">
+          <SectionHeading title="Cara Kerja" subtitle="Dari hasil turnamen ke leaderboard" />
+          <ol className="grid md:grid-cols-2 xl:grid-cols-4 gap-3">
             {[
-              [IdCard, 'Buat paspor', 'Daftar dengan email, lalu isi game, UID, wilayah, dan role. Kamu mendapat ID Pamungkas.'],
-              [UploadCloud, 'Klaim atau ajukan hasil', 'UID cocok dengan arsip? Ajukan klaim. Juara di turnamen baru? Upload screenshot klasemen.'],
-              [ShieldCheck, 'Diverifikasi panitia', 'Panitia ESI DIY memeriksa bukti. Setelah terverifikasi, poin masuk leaderboard.'],
+              [Building2, 'Penyelenggara mendaftar', 'Komunitas, EO, sekolah, atau instansi membuat akun penyelenggara gratis.'],
+              [FileSpreadsheet, 'Laporkan hasil', 'Isi formulir di dashboard, atau unggah format laporan .xlsx resmi. Info turnamen, klasemen, dan data pemain.'],
+              [ShieldCheck, 'Diverifikasi ESI DIY', 'Pengurus ESI DIY mencocokkan data dengan bukti. Bila ada yang kurang, laporan dikembalikan untuk revisi.'],
+              [Trophy, 'Tampil live', 'Setelah disetujui, klasemen dan poin juara langsung muncul di sini. Penyelenggara bisa mengunduh sertifikat dan paspor pemain.'],
             ].map(([Icon, t, d], i) => {
               const I = Icon as typeof IdCard;
               return (
@@ -405,11 +428,12 @@ export default function Landing() {
           </ol>
           <div className="mt-5 flex flex-wrap gap-2.5">
             {account ? (
-              <a href={href(profile ? '/paspor' : '/dashboard')} className="btn btn-gold">{profile ? 'Lihat Paspor Saya' : 'Lengkapi Paspor'} <ArrowRight className="h-4 w-4" /></a>
+              <a href={href('/panel')} className="btn btn-gold">Buka panel <ArrowRight className="h-4 w-4" /></a>
             ) : (
-              <button onClick={() => openAuth('signup')} className="btn btn-gold">Buat Paspor <ArrowRight className="h-4 w-4" /></button>
+              <button onClick={() => openAuth('signup')} className="btn btn-gold">Daftar sebagai Penyelenggara <ArrowRight className="h-4 w-4" /></button>
             )}
-            <a href={href('/bantuan')} className="btn btn-dark">Pertanyaan umum</a>
+            <a href={DEFAULT_TEMPLATE_XLSX} download className="btn btn-dark"><Download className="h-4 w-4" />Unduh format laporan</a>
+            <a href={href('/bantuan')} className="btn btn-ghost">Pertanyaan umum</a>
           </div>
         </section>
       </main>

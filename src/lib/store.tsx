@@ -11,6 +11,7 @@ import { PILOT_FREE_FIRE_ATHLETES, getAttributionsForAthlete } from '../data/pil
 import { BASE_POINTS, DEMO_REFEREE_CODE, generateGameskiiId, getRankEloDelta, getTier } from '../data/constants';
 import { fingerprintFreeFireUid, hashPassword } from './athleteIdentity';
 import { getSupabaseClient } from './supabase';
+import { useStaff } from './staff';
 
 const STORAGE_KEY = 'gameskii_state_v4';
 
@@ -127,6 +128,7 @@ const StoreContext = createContext<StoreValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PersistedState>(load);
+  const { dataVersion } = useStaff();
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [authOpen, setAuthOpen] = useState<false | 'signin' | 'signup'>(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
@@ -257,7 +259,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       lastRank = rank;
       return { ...e, rank };
     });
-  }, [state.profiles, state.submissions]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.profiles, state.submissions, dataVersion]);
 
   const athleteById = useCallback(
     (key: string) => {
@@ -276,8 +279,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const rows = leaderboard
         .map((a) => {
           const mine = verified.filter((x) => x.gameskii_id === a.gameskii_id);
-          const archived = game === 'Free Fire' && (!a.isSelfRegistered || a.isClaimed);
-          const linked = archived ? (a.isClaimed ? PILOT_FREE_FIRE_ATHLETES.find((f) => f.uid_fingerprint === a.uid_fingerprint) : PILOT_FREE_FIRE_ATHLETES.find((f) => f.id === a.id)) : undefined;
+          const candidate = !a.isSelfRegistered || a.isClaimed ? (a.isClaimed ? PILOT_FREE_FIRE_ATHLETES.find((f) => f.uid_fingerprint === a.uid_fingerprint) : PILOT_FREE_FIRE_ATHLETES.find((f) => f.id === a.id)) : undefined;
+          const linked = candidate && candidate.primary_game === game ? candidate : undefined;
           const histPts = linked ? linked.elo_points - BASE_POINTS : 0;
           const subPts = mine.reduce((n, x) => n + getRankEloDelta(x.rank_position), 0);
           const podiums = (linked?.matches_played || 0) + mine.length;
