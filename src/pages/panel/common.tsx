@@ -38,15 +38,73 @@ export function Card({ children, className = '' }: { children: React.ReactNode; 
   return <section className={`rounded-2xl panel p-5 sm:p-6 min-w-0 ${className}`}>{children}</section>;
 }
 
-export function StatTile({ label, value, hint, accent = '#2cc6ef', onClick, active }: { label: string; value: React.ReactNode; hint?: React.ReactNode; accent?: string; onClick?: () => void; active?: boolean }) {
-  const Tag = onClick ? 'button' : 'div';
+/** Ringkasan status laporan: satu panel berisi total, bar komposisi status, dan legenda yang bisa dipakai sebagai filter. */
+export function ReportPipeline({
+  counts,
+  active,
+  onPick,
+  order,
+  side,
+  title = 'Laporan',
+}: {
+  counts: Record<string, number>;
+  active?: string;
+  onPick?: (s: string) => void;
+  order: ReportStatus[];
+  side?: { label: string; value: React.ReactNode; note?: React.ReactNode }[];
+  title?: string;
+}) {
+  const total = order.reduce((n, s) => n + (counts[s] || 0), 0);
+  const BAR: Record<ReportStatus, string> = { draft: '#4a5f80', submitted: '#2cc6ef', revision: '#fcd34d', approved: '#34d399', rejected: '#e8457c' };
   return (
-    <Tag onClick={onClick} className={`relative overflow-hidden text-left rounded-xl bg-ink-750 px-4 py-3.5 border transition ${active ? 'border-gold/50' : 'border-white/[0.04]'} ${onClick ? 'hover:border-white/15' : ''}`}>
-      <span className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full" style={{ background: accent }} />
-      <p className="th">{label}</p>
-      <p className="text-[26px] font-semibold text-white leading-none mt-2 num">{value}</p>
-      {hint && <p className="text-[11.5px] text-muted mt-1.5">{hint}</p>}
-    </Tag>
+    <section className="rounded-2xl panel overflow-hidden min-w-0 grid lg:grid-cols-[1fr_auto]">
+      <div className="p-5 sm:p-6 min-w-0">
+        <div className="flex items-baseline gap-3">
+          <p className="font-display text-[44px] leading-none text-white num">{total}</p>
+          <p className="text-[13px] text-soft">{title}</p>
+          {active && onPick && (
+            <button onClick={() => onPick('')} className="ml-auto text-[12px] text-cyan hover:text-white">Hapus filter</button>
+          )}
+        </div>
+        <div className="mt-4 h-2.5 rounded-full bg-ink-950/70 overflow-hidden flex" role="img" aria-label="Komposisi status laporan">
+          {total > 0 &&
+            order.map((s) =>
+              counts[s] ? (
+                <span key={s} className={`h-full transition-opacity ${active && active !== s ? 'opacity-30' : ''}`} style={{ width: `${(counts[s] / total) * 100}%`, background: BAR[s] }} />
+              ) : null,
+            )}
+        </div>
+        <div className="mt-3.5 flex flex-wrap gap-x-1 gap-y-1.5">
+          {order.map((s) => {
+            const n = counts[s] || 0;
+            const on = active === s;
+            const Tag = onPick ? 'button' : 'span';
+            return (
+              <Tag
+                key={s}
+                onClick={onPick ? () => onPick(on ? '' : s) : undefined}
+                className={`inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] transition ${on ? 'bg-white/[0.08] text-white' : 'text-soft'} ${onPick ? 'hover:bg-white/[0.05] hover:text-white' : ''} ${n === 0 ? 'opacity-50' : ''}`}
+              >
+                <span className="h-2 w-2 rounded-[3px]" style={{ background: BAR[s] }} />
+                {STATUS_META[s].label}
+                <span className="font-mono text-white num">{n}</span>
+              </Tag>
+            );
+          })}
+        </div>
+      </div>
+      {side && side.length > 0 && (
+        <dl className="grid grid-cols-2 lg:grid-cols-1 border-t lg:border-t-0 lg:border-l border-white/[0.06] bg-ink-850/40 lg:min-w-[230px]">
+          {side.map((x, i) => (
+            <div key={x.label} className={`px-5 sm:px-6 py-4 flex flex-col justify-center ${i > 0 ? 'border-l lg:border-l-0 lg:border-t border-white/[0.06]' : ''}`}>
+              <dt className="text-[12px] text-muted">{x.label}</dt>
+              <dd className="text-[24px] font-semibold text-white leading-tight num mt-0.5">{x.value}</dd>
+              {x.note && <dd className="text-[11.5px] text-muted">{x.note}</dd>}
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
   );
 }
 

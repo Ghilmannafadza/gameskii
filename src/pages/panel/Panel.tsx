@@ -7,10 +7,9 @@ import { href, navigate, useRoute } from '../../lib/router';
 import { REGENCIES } from '../../../worker/src/rules.js';
 import { deriveSecret, passwordProblem } from '../../lib/api';
 import { EmptyState, GameIcon, Modal } from '../../components/ui';
-import { Card, errorText, Loading, PanelTitle, ReportTable, RoleBadge, SignInGate, StatTile, TemplateCard, useReports } from './common';
+import { Card, errorText, Loading, PanelTitle, ReportTable, RoleBadge, SignInGate, ReportPipeline, TemplateCard, useReports } from './common';
 
 const STATUS_ORDER: ReportStatus[] = ['submitted', 'revision', 'approved', 'rejected', 'draft'];
-const STATUS_ACCENT: Record<ReportStatus, string> = { submitted: '#2cc6ef', revision: '#fcd34d', approved: '#34d399', rejected: '#e8457c', draft: '#7e92b0' };
 
 function StatusFilter({ value, onChange, counts }: { value: string; onChange: (s: string) => void; counts: Record<string, number> }) {
   return (
@@ -69,12 +68,17 @@ function OrganizerHome() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatTile label="Total laporan" value={(reports || []).filter((r) => r.status !== 'draft').length} hint={counts.draft ? `+${counts.draft} draft` : 'tidak termasuk draft'} accent="#7e92b0" />
-        <StatTile label="Menunggu verifikasi" value={counts.submitted || 0} accent={STATUS_ACCENT.submitted} onClick={() => setFilter('submitted')} active={filter === 'submitted'} />
-        <StatTile label="Disetujui" value={counts.approved || 0} accent={STATUS_ACCENT.approved} onClick={() => setFilter('approved')} active={filter === 'approved'} />
-        <StatTile label="Pemain tercatat" value={players} hint="dari laporan disetujui" accent="#ffd21f" />
-      </div>
+      <ReportPipeline
+        title="laporan dibuat"
+        counts={counts}
+        order={['draft', 'submitted', 'revision', 'approved', 'rejected']}
+        active={filter}
+        onPick={setFilter}
+        side={[
+          { label: 'Pemain tercatat', value: players, note: 'dari laporan disetujui' },
+          { label: 'Turnamen tampil', value: counts.approved || 0, note: 'di halaman utama' },
+        ]}
+      />
 
       <div className="grid xl:grid-cols-[1fr_380px] gap-4 items-start">
         <Card>
@@ -146,14 +150,17 @@ function ReviewerHome() {
         }
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-        <StatTile label="Antrian verifikasi" value={counts.submitted || 0} hint="menunggu keputusan" accent={STATUS_ACCENT.submitted} />
-        <StatTile label="Perlu revisi" value={counts.revision || 0} hint="di tangan penyelenggara" accent={STATUS_ACCENT.revision} />
-        <StatTile label="Disetujui" value={counts.approved || 0} hint={`${liveCount} tampil live`} accent={STATUS_ACCENT.approved} />
-        <StatTile label="Ditolak" value={counts.rejected || 0} accent={STATUS_ACCENT.rejected} />
-        <StatTile label="Penyelenggara" value={userCount('penyelenggara')} hint="akun terdaftar" accent="#7e92b0" />
-        <StatTile label="Atlet dari laporan" value={approvedPlayers} hint="baris pemain disetujui" accent="#ffd21f" />
-      </div>
+      <ReportPipeline
+        title="laporan masuk"
+        counts={counts}
+        order={['submitted', 'revision', 'approved', 'rejected']}
+        active={filter}
+        onPick={setFilter}
+        side={[
+          { label: 'Penyelenggara', value: userCount('penyelenggara'), note: 'akun terdaftar' },
+          { label: 'Atlet dari laporan', value: approvedPlayers, note: `${liveCount} turnamen tampil live` },
+        ]}
+      />
 
       <Card className="border-cyan/15">
         <div className="flex items-end justify-between gap-3 mb-4">
