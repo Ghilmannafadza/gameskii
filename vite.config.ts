@@ -4,11 +4,11 @@ import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
- * Link previews need absolute URLs. Order: SITE_URL (set it in Vercel once you
- * have a custom domain) > Vercel production domain > Vercel deployment URL.
+ * Link previews need absolute URLs. Default: domain resmi https://pamungkas.zieads.com.
+ * Ganti lewat env SITE_URL di Vercel bila domain berubah.
  */
 function siteUrl(): string {
-  const raw = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || '';
+  const raw = process.env.SITE_URL || 'https://pamungkas.zieads.com';
   if (!raw) return '';
   return (raw.startsWith('http') ? raw : `https://${raw}`).replace(/\/$/, '');
 }
